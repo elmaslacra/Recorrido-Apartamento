@@ -69,7 +69,7 @@ function findSpawn(model) {
     placePlayer(floor.position);
     if (!world.capsuleIntersect(player)) return floor.position;
   }
-  throw new Error('No se encontr� un punto de partida sobre el suelo del modelo.');
+  throw new Error('No se encontró un punto de partida sobre el suelo del modelo.');
 }
 
 enter.addEventListener('click', () => controls.lock());
@@ -83,7 +83,7 @@ controls.addEventListener('unlock', () => {
   enter.focus();
 });
 document.addEventListener('pointerlockerror', () => {
-  status.textContent = 'El navegador no pudo capturar el rat�n.';
+  status.textContent = 'El navegador no pudo capturar el ratón.';
 });
 window.addEventListener('blur', () => keys.clear());
 window.addEventListener('keydown', (event) => {
@@ -105,7 +105,7 @@ try {
   enter.disabled = false;
 } catch (error) {
   console.error(error);
-  status.textContent = 'No se pudo preparar el recorrido. Revisa el archivo GLB y abre el proyecto con un servidor local.';
+  status.textContent = 'No se pudo preparar el recorrido. ' + error.message;
 }
 
 function movePlayer(delta) {
