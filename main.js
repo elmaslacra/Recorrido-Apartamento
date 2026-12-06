@@ -34,6 +34,7 @@ const movementKeys = new Set([
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight',
 ]);
 let verticalSpeed = 0;
+let floorHeight;
 
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -68,6 +69,14 @@ function findSpawn(model) {
     if (!floor) continue;
     placePlayer(floor.position);
     if (!world.capsuleIntersect(player)) return floor.position;
+  }
+
+  // El GLB original tiene paredes, pero no una superficie de suelo transitable.
+  floorHeight = bounds.min.y + 0.01;
+  for (const point of [center, ...candidates]) {
+    const ground = new THREE.Vector3(point.x, floorHeight, point.z);
+    placePlayer(ground);
+    if (!world.capsuleIntersect(player)) return ground;
   }
   throw new Error('No se encontró un punto de partida sobre el suelo del modelo.');
 }
@@ -127,6 +136,11 @@ function movePlayer(delta) {
   if (collision) {
     player.translate(correction.copy(collision.normal).multiplyScalar(collision.depth));
     if (collision.normal.y > 0.5 && verticalSpeed < 0) verticalSpeed = 0;
+  }
+  if (floorHeight !== undefined && player.start.y < floorHeight + radius) {
+    correction.set(0, floorHeight + radius - player.start.y, 0);
+    player.translate(correction);
+    if (verticalSpeed < 0) verticalSpeed = 0;
   }
   if (player.start.y < spawn.y - 3) {
     verticalSpeed = 0;
