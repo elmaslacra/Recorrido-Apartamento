@@ -22,6 +22,8 @@ const status = document.querySelector('#status');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 document.querySelector('#viewer').append(renderer.domElement);
 const controls = new PointerLockControls(camera, renderer.domElement);
+const canvas = renderer.domElement;
+const look = new THREE.Euler(0, 0, 0, 'YXZ');
 const world = new Octree();
 const player = new Capsule(new THREE.Vector3(), new THREE.Vector3(), radius);
 const spawn = new THREE.Vector3();
@@ -35,6 +37,7 @@ const movementKeys = new Set([
 ]);
 let verticalSpeed = 0;
 let floorHeight;
+let dragMode = false;
 
 function resize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -93,11 +96,25 @@ controls.addEventListener('unlock', () => {
   enter.focus();
 });
 document.addEventListener('pointerlockerror', () => {
-  status.textContent = 'El navegador no pudo capturar el ratón.';
+  if (enter.disabled || panel.hidden) return;
+  dragMode = true;
+  status.textContent = 'Arrastra el ratón para mirar y usa WASD o las flechas para caminar.';
+  enter.textContent = 'Continuar recorrido';
+});
+canvas.addEventListener('pointermove', (event) => {
+  if (!dragMode || event.buttons !== 1) return;
+  look.setFromQuaternion(camera.quaternion);
+  look.y -= event.movementX * 0.003;
+  look.x = THREE.MathUtils.clamp(look.x - event.movementY * 0.003, -1.5, 1.5);
+  camera.quaternion.setFromEuler(look);
 });
 window.addEventListener('blur', () => keys.clear());
 window.addEventListener('keydown', (event) => {
-  if (!controls.isLocked || !movementKeys.has(event.code)) return;
+  if (dragMode && event.code === 'Escape') {
+    dragMode = false;
+    keys.clear();
+  }
+  if ((!controls.isLocked && !dragMode) || !movementKeys.has(event.code)) return;
   event.preventDefault();
   keys.add(event.code);
 });
@@ -156,7 +173,7 @@ let previousTime = performance.now();
 renderer.setAnimationLoop((time) => {
   const delta = Math.min(0.05, Math.max(0, (time - previousTime) / 1000));
   previousTime = time;
-  if (controls.isLocked) {
+  if (controls.isLocked || dragMode) {
     for (let step = 0; step < 3; step++) movePlayer(delta / 3);
   }
   renderer.render(scene, camera);
