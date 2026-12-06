@@ -73,7 +73,8 @@ function findSpawn(model) {
 
   // El GLB original tiene paredes, pero no una superficie de suelo transitable.
   floorHeight = bounds.min.y + 0.01;
-  for (const point of [center, ...candidates]) {
+  const hallway = center.clone().add(new THREE.Vector3(0.6, 0, 0));
+  for (const point of [hallway, center, ...candidates]) {
     const ground = new THREE.Vector3(point.x, floorHeight, point.z);
     placePlayer(ground);
     if (!world.capsuleIntersect(player)) return ground;
@@ -109,7 +110,9 @@ try {
   spawn.copy(findSpawn(apartment));
   placePlayer(spawn);
   const center = new THREE.Box3().setFromObject(apartment).getCenter(new THREE.Vector3());
-  camera.lookAt(center.x, camera.position.y, center.z);
+  if (floorHeight === undefined) {
+    camera.lookAt(center.x, camera.position.y, center.z);
+  }
   status.textContent = 'Haz clic para empezar.';
   enter.disabled = false;
 } catch (error) {
