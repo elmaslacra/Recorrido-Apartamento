@@ -1,0 +1,29 @@
+{
+  "name": "recorrido-apartamento",
+  "version": "1.0.0",
+  "description": "https://elmaslacra.github.io/Recorrido-apartamento/",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite --port 5176",
+    "build": "vite build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elmaslacra/Recorrido-apartamento.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/elmaslacra/Recorrido-apartamento/issues"
+  },
+  "homepage": "https://github.com/elmaslacra/Recorrido-apartamento#readme",
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
